@@ -20,7 +20,7 @@ npm run build
 - `jumpserver.sshTarget`：改为 `~/.ssh/config` 中已配置好 SSH 密钥认证的 Host 别名
 - `assets.allowed`：改为 JumpServer 中已授权给当前账号的资产名称
 
-该文件受 Git 跟踪，改成真实值后会出现在 `git status` 中，不要把这些改动提交到版本控制。字段说明见根目录 README 的[配置](../README.md#配置)一节。
+该文件受 Git 跟踪，改成真实值后会出现在 `git status` 中，不要把这些改动提交到版本控制。字段说明见根目录 README 的[配置](../README.md#4-mcp-jumpserveryaml-配置)一节。
 
 ## 3. 启动客户端
 
@@ -29,17 +29,18 @@ npm run build
 | 客户端 | 配置文件 | 启动命令 | 检查配置是否加载 |
 |---|---|---|---|
 | Claude Code | `.mcp.json` | `claude` | 会话中运行 `/mcp` |
-| OpenCode | `opencode.json` | `opencode` | 另开终端运行 `opencode mcp list` |
+| OpenCode | `opencode.json` | `opencode` | 查看本目录 `opencode.json` 中的 `mcp.servers.mcp-jumpserver` |
 | Codex | `.codex/config.toml` | `codex` | 另开终端运行 `codex mcp list`，或在会话中运行 `/mcp` |
 
 首次使用时的注意事项：
 
 - Claude Code 会要求审核并批准 `.mcp.json` 中的服务器，批准后才会加载。
 - Codex 只从 `.codex/config.toml` 读取项目级 MCP 配置，并且仅对受信任的项目生效。首次在本仓库启动时，按提示选择信任该项目。
+- OpenCode 2.6.6 的 `opencode mcp list` 在项目级配置下也只输出 `No MCP servers configured`，不能用来确认配置是否加载，请直接查看 `opencode.json`。
 
 ## 4. 验证
 
-上一步的检查命令只说明客户端读取到了配置，不代表服务进程已经启动成功。按下面两步验证工具调用。
+上一步的检查只说明配置已登记，不代表服务进程已经启动成功。按下面两步验证工具调用。
 
 ### 4.1 验证 MCP 通道
 
@@ -86,7 +87,7 @@ npm run build
 - **报配置文件不可读**：确认是从本目录启动的客户端，并且本目录下的 `mcp-jumpserver.yaml` 存在。
 - **`connect` 返回 `asset_not_allowed`**：`asset` 参数必须与 `assets.allowed` 中的名称完全一致。
 - **`connect` 返回 `connect_failed`**：可能是在 `expect.menu_timeout` 内没有收到任何输出，也可能是 `ssh` 进程在建立连接期间就已退出（例如认证被拒绝）；具体原因见返回值中的 `message` 字段。先在终端中手动执行 `ssh <sshTarget>`，确认能登录 JumpServer。
-- **`confirm_shell` 一直返回 `ready: false`**：说明探测命令发出后在 `expect.shell_timeout` 内没有匹配到探测标记，通常是还没有真正进入目标主机的 Shell。根据返回的 `output` 判断当前所在界面，用 `send_input` 继续操作后再调用 `confirm_shell`；也可参考根目录 README 的[限制](../README.md#限制)。
+- **`confirm_shell` 一直返回 `ready: false`**：说明探测命令发出后在 `expect.shell_timeout` 内没有匹配到探测标记，通常是还没有真正进入目标主机的 Shell。根据返回的 `output` 判断当前所在界面，用 `send_input` 继续操作后再调用 `confirm_shell`；也可参考根目录 README 的[限制](../README.md#21-限制)。
 - **`execute` 或 `cancel` 返回 `session_not_ready`**：会话仍处于 `interactive` 状态，登录尚未完成，需要先完成 `send_input` → `confirm_shell` 的步骤。
 
 客户端专属问题：
